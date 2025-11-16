@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <title>Gauss Solver</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/handsontable@14.3.0/dist/handsontable.full.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/handsontable@14.3.0/dist/handsontable.full.min.js"></script>
+</head>
+<body>
+    <nav class="topbar">
+          <a href="#solver" class="nav-link">Розв’язувач</a>
+          <a href="#history" class="nav-link">Історія</a>
+          <div id="auth-container" class="nav-link right"></div>
+    </nav>
+
+    <main id="content"></main>
+
+    <script type="module">
+    import { renderSolver } from './js/solver.js';
+    import { renderHistory } from './js/history.js';
+    import { renderAuth } from './js/auth.js';
+    import { renderJob } from './js/job.js';
+    import { token, logout } from './js/api.js';
+
+    const content = document.getElementById('content');
+    const authContainer = document.getElementById('auth-container');
+
+    function updateNavbar() {
+      if (token) {
+        authContainer.innerHTML = `
+          <span id="user-icon" class="user-icon" title="Мій акаунт">👤</span>
+          <div id="user-dropdown" class="dropdown-menu">
+            <button id="logout-btn">Вийти</button>
+          </div>
+        `;
+
+        document.getElementById('user-icon').onclick = () => {
+          document.getElementById('user-dropdown').classList.toggle('show');
+        };
+
+        document.getElementById('logout-btn').onclick = () => {
+          logout();
+          updateNavbar();
+          location.hash = '#auth';
+        };
+      } else {
+        authContainer.innerHTML = `
+          <a href="#auth" class="nav-link">Увійти</a>
+        `;
+      }
+    }
+
+    function router() {
+      updateNavbar();
+      
+      const hash = location.hash || '#solver';
+      content.innerHTML = '';
+
+      if (hash.startsWith('#solver')) renderSolver(content);
+      else if (hash.startsWith('#history')) renderHistory(content);
+      else if (hash.startsWith('#job=')) renderJob(content, hash.split('=')[1]);
+      else if (hash.startsWith('#auth')) renderAuth(content);
+    }
+
+    window.addEventListener('click', (event) => {
+      if (!authContainer.contains(event.target)) {
+        const dropdown = document.getElementById('user-dropdown');
+        if (dropdown) {
+          dropdown.classList.remove('show');
+        }
+      }
+    });
+
+    window.addEventListener('hashchange', router);
+    router();
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+
+sqlalchemy
+asyncpg
+
+python-jose[cryptography]
+passlib[bcrypt]==4.3.0
+
+sse-starlette
+aiofiles
+
+pydantic
+pydantic-settings
+
+python-dotenv
